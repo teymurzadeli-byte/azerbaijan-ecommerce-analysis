@@ -1,0 +1,102 @@
+{
+  "name": "Ecommerce Hefte Hesabat",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "b2bae376-c393-4012-820d-77d8d2725327",
+      "name": "Hər Bazar Ertəsi 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Azərbaycan E-ticarət Həftəlik Hesabat\nconst bugun = new Date();\nconst tarix = bugun.toLocaleDateString('az-AZ');\n\n// Hesabat məlumatları\nconst hesabat = {\n  tarix: tarix,\n  umumi_sifaris: 17616,\n  umumi_satish: '4,827,578 AZN',\n  unikal_musteri: 4581,\n  \n  // RFM Seqmentlər\n  vip_musteri: 902,\n  sadiq_musteri: 1223,\n  riskli_musteri: 623,\n  yuxulu_musteri: 1833,\n  \n  // Top rayon\n  top_rayon: 'Nəsimi',\n  top_rayon_satish: '87M AZN',\n  \n  // Top kateqoriya  \n  top_kateqoriya: 'Elektronika'\n};\n\n// Email mətni hazırla\nconst email_metni = `\n🛒 AZƏRBAYCAN E-TİCARƏT HƏFTƏLİK HESABATI\n📅 Tarix: ${hesabat.tarix}\n${'='.repeat(45)}\n\n📊 ÜMUMİ GÖSTƏRICILƏR:\n• Ümumi Sifariş : ${hesabat.umumi_sifaris.toLocaleString()}\n• Ümumi Satış   : ${hesabat.umumi_satish}\n• Unikal Müştəri: ${hesabat.unikal_musteri.toLocaleString()}\n\n👥 MÜŞTƏRİ SEQMENTLƏRİ (RFM):\n• 🏆 VIP      : ${hesabat.vip_musteri} müştəri\n• 💚 Sadiq    : ${hesabat.sadiq_musteri} müştəri\n• ⚠️  Riskli   : ${hesabat.riskli_musteri} müştəri (diqqət!)\n• 😴 Yuxulu   : ${hesabat.yuxulu_musteri} müştəri\n\n🗺️  TOP PERFORMANS:\n• Ən çox satan rayon     : ${hesabat.top_rayon} (${hesabat.top_rayon_satish})\n• Ən çox satan kateqoriya: ${hesabat.top_kateqoriya}\n\n${'='.repeat(45)}\n⚡ Bu hesabat n8n avtomatlaşdırması ilə hazırlanıb\n`;\n\nreturn [{ json: { ...hesabat, email_metni } }];"
+      },
+      "id": "ad7ab786-169b-41a1-87c0-9615eb601cba",
+      "name": "Hesabat Hazırla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "eliGM123@outlook.com",
+        "toEmail": "eliGM123@outlook.com",
+        "subject": "=🛒 Həftəlik E-ticarət Hesabatı — {{ $json.tarix }}",
+        "options": {}
+      },
+      "id": "aaeb7083-9b6d-4179-b8f8-0066b574e38d",
+      "name": "Email Göndər",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        -16
+      ],
+      "webhookId": "7125bf85-269b-4eb5-ae90-1a0f31cf1e94",
+      "credentials": {
+        "smtp": {
+          "id": "oencDntlrFgI9Eg5",
+          "name": "SMTP account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Hər Bazar Ertəsi 09:00": {
+      "main": [
+        [
+          {
+            "node": "Hesabat Hazırla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hesabat Hazırla": {
+      "main": [
+        [
+          {
+            "node": "Email Göndər",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ac13a3f9-666d-4065-add8-ebd00de9630a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "52e00c826f881381df8608ca01b4422b10a1c8511e0fd8e32550cc84e244e485"
+  },
+  "id": "aTBGRDyAcQhSaQqk",
+  "tags": []
+}
